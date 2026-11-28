@@ -68,7 +68,7 @@ public class PlayerState : NetworkBehaviour
         Rigidbody rb = GetComponent<Rigidbody>();
         if(rb != null)
         {
-            rb.linearVelocity = Vector3.zero;
+           if(!rb.isKinematic) rb.linearVelocity = Vector3.zero;
             rb.isKinematic = true;
         }
     }

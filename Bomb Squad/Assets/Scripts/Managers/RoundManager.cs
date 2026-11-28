@@ -6,40 +6,33 @@ public class RoundManager : NetworkBehaviour
 {
     public static RoundManager instance { get ; private set;}
     public NetworkVariable<int> RoundNumber = new NetworkVariable<int>(0);
+    public NetworkVariable<int> State = new NetworkVariable<int>(0);
     [SerializeField] private int minimumPlayers = 3;
     [SerializeField] private float delayBetweenBombs = 3f;
     [SerializeField] private float startDelay = 5f; // Rashed changes
-    private double startAt = -1; // Rashed changes
-    private bool isRoundStarted;
+   
     private readonly List<ulong> alive = new List<ulong>();
 
     public override void OnNetworkSpawn() => instance = this;
 
-    private void Update()
+    public void StartGame()
     {
         if (!IsServer) return;
-        if (isRoundStarted) return;
+        if (State.Value != 0) return;
         if (BombManager.instance == null) return;
-        if (NetworkManager.ConnectedClientsList.Count < minimumPlayers)
-        {
-            startAt = -1; // Rashed changes
-            return; // Rashed changes
-        }
-
-        if (startAt < 0) // Rashed changes
-        {
-            startAt = NetworkManager.ServerTime.Time + startDelay; // Rashed changes
-            if (CountdownManager.instance != null) CountdownManager.instance.Show(1, startDelay); // Rashed changes
-        }
-        if (NetworkManager.ServerTime.Time < startAt) return; // Rashed changes
-
+        if (NetworkManager.ConnectedClientsList.Count < minimumPlayers) return;
+        State.Value = 1;
         alive.Clear();
+        
         foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
+        {
             alive.Add(client.ClientId);
+            client.PlayerObject.GetComponent<RandomSpawn>().SpawnAtRandomPoint();
+        }
 
         BombManager.instance.OnExploded += HandleExploded;
-        isRoundStarted = true;
-        GiveBombToRandomPlayer();
+        if (CountdownManager.instance != null ) CountdownManager.instance.Show(1 , startDelay);
+        Invoke(nameof(GiveBombToRandomPlayer) , startDelay);
     }
 
     private void HandleExploded(ulong victim)
@@ -59,12 +52,15 @@ public class RoundManager : NetworkBehaviour
         } // Rashed changes
         else if (alive.Count == 1)
             {
-                Debug.Log("WINNER: " + alive[0]);
+            Debug.Log("WINNER: " + alive[0]);
             WinRpc(RpcTarget.Single(alive[0], RpcTargetUse.Temp));
+            State.Value = 2;
             }
         else
+        {
             Debug.Log("No winner");
-        
+            State.Value = 2;
+        }
 
          
     }
