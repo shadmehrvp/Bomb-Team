@@ -6,14 +6,21 @@ public class RandomSpawn : NetworkBehaviour
 {
     SpawnPoint point;
 
-    public override void OnNetworkSpawn()
+    public void SpawnAtRandomPoint()
     {
         if (!IsServer) return;
 
+        if (point != null) point.taken = false;
         point = SpawnPoint.PickRandom();
-        if (point == null) return;
+        if(point == null) return;
 
         MoveToRpc(point.transform.position, point.transform.rotation);
+    }
+
+    //shadmehr
+    public override void OnNetworkSpawn()
+    {
+        SpawnAtRandomPoint();
     }
 
     public override void OnNetworkDespawn()

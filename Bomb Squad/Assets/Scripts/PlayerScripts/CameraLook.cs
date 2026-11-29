@@ -39,9 +39,7 @@ public class CameraLook : MonoBehaviour
         Mouse mouse = Mouse.current;
         Keyboard kb = Keyboard.current;
 
-        // NEW: Esc frees the mouse, click locks it again
-        if (kb != null && kb.escapeKey.wasPressedThisFrame) UnlockCursor();
-        if (mouse != null && mouse.leftButton.wasPressedThisFrame) LockCursor();
+        if (!PauseMenu.IsOpen && mouse != null && mouse.leftButton.wasPressedThisFrame) LockCursor();
 
         if (mouse != null && Cursor.lockState == CursorLockMode.Locked)
         {
