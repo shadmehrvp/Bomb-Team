@@ -172,6 +172,7 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
+  bombHolderSpeedMultiplier: 1.2
 --- !u!54 &5824539156216930607
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -316,8 +317,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SabotageThrower
   ShowTopMostFoldoutHeaderGroup: 1
-  snowballPrefab: {fileID: 6963250113150411661, guid: 3eee2300d05a264468079eba7c6d3346, type: 3}
-  bananaPrefab: {fileID: 1234614798363734903, guid: 9cb49f2c5158ff440aabd6ef5110683d, type: 3}
+  snowballPrefab: {fileID: 6963250113150411661, guid: d1b6a74380e786f418717500e3dd2552, type: 3}
+  bananaPrefab: {fileID: -3242618478264839662, guid: 6bf363deab5db214080f6b08e0423f7f, type: 3}
   pickupRange: 2.5
   HeldItem:
     UpdateTraits:

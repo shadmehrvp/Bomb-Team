@@ -19,7 +19,7 @@ public class SabotageThrower : NetworkBehaviour
         Keyboard k = Keyboard.current;
         Mouse m = Mouse.current;
 
-        if (k != null && k.eKey.wasPressedThisFrame) PickupRpc();
+        if (k != null && k.fKey.wasPressedThisFrame) PickupRpc();
 
         if (m != null && m.leftButton.wasPressedThisFrame && HeldItem.Value != 0)
             ThrowRpc(GetAimDirection());
@@ -95,7 +95,7 @@ public class SabotageThrower : NetworkBehaviour
         }
         else if (SabotagePickup.FindNear(transform.position, pickupRange) != null)
         {
-            GUI.Label(new Rect(cx - 150, cy + 20, 300, 30), "Press E to pick up", style);
+            GUI.Label(new Rect(cx - 150, cy + 20, 300, 30), "Press F to pick up", style);
         }
     }
 }

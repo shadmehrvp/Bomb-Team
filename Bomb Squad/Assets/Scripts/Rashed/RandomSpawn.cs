@@ -17,6 +17,12 @@ public class RandomSpawn : NetworkBehaviour
         MoveToRpc(point.transform.position, point.transform.rotation);
     }
 
+    //shadmehr
+    public override void OnNetworkSpawn()
+    {
+        SpawnAtRandomPoint();
+    }
+
     public override void OnNetworkDespawn()
     {
         if (IsServer && point != null) point.taken = false;

@@ -13,7 +13,32 @@ public class RoundManager : NetworkBehaviour
    
     private readonly List<ulong> alive = new List<ulong>();
 
-    public override void OnNetworkSpawn() => instance = this;
+    public override void OnNetworkSpawn()
+    {
+        instance = this; 
+        if(IsServer) NetworkManager.OnClientDisconnectCallback += HandleClientLeft;
+    }
+    public override void OnNetworkDespawn()
+    {
+        if(IsServer && NetworkManager != null) NetworkManager.OnClientDisconnectCallback -= HandleClientLeft; 
+    }
+
+    private void HandleClientLeft(ulong cliendId)
+    {
+        if (State.Value != 1) return;
+        if (!alive.Remove(cliendId)) return;
+
+        if (alive.Count == 1)
+        {
+            CancelInvoke(nameof(GiveBombToRandomPlayer));
+            Debug.Log("Winner: " +  alive[0]);
+            WinRpc(RpcTarget.Single(alive[0] , RpcTargetUse.Temp));
+            State.Value = 2;
+            return;
+        }
+        if (BombManager.instance != null && BombManager.instance.HolderId.Value == cliendId) 
+        GiveBombToRandomPlayer();
+    }
 
     public void StartGame()
     {
@@ -93,4 +118,6 @@ public class RoundManager : NetworkBehaviour
             Debug.LogException(e);
         }
     }
+
+    
 }
