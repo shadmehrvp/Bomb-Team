@@ -9,7 +9,7 @@ public class Movement : NetworkBehaviour
     [SerializeField] private float accleration = 60f;
     [SerializeField] private float decleration = 40f;
     [SerializeField] private float jumpForce = 5f;
-    [SerializeField] private float checkDistanceFromGround = 1.1f;
+    [SerializeField] private float checkDistanceFromGround = 0.9f;
     [SerializeField] private LayerMask groundLayer ;
     [SerializeField] private float bombHolderSpeedMultiplier = 1.2f;
     private Rigidbody rb;
