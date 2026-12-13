@@ -22,10 +22,15 @@ private void Start()
     {
         if(!BombManager.instance) return;
         ulong holder = BombManager.instance.HolderId.Value;
+        
         if(holder != lastHolder)
         {
+        if(holder != BombManager.NoHolder && lastHolder != BombManager.NoHolder)
+        
+            SoundManager.instance.Play(SoundManager.instance.pass);
             lastHolder = holder;
             playerCapsule = FindCapsule(holder);
+        
         }
         if(playerCapsule == null)
         {

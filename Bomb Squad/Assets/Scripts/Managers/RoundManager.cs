@@ -6,10 +6,12 @@ public class RoundManager : NetworkBehaviour
 {
     public static RoundManager instance { get ; private set;}
     public NetworkVariable<int> RoundNumber = new NetworkVariable<int>(0);
+    public NetworkVariable<ulong> WinnerId = new NetworkVariable<ulong>(ulong.MaxValue);
     public NetworkVariable<int> State = new NetworkVariable<int>(0);
     [SerializeField] private int minimumPlayers = 3;
     [SerializeField] private float delayBetweenBombs = 3f;
     [SerializeField] private float startDelay = 5f; // Rashed changes
+    [SerializeField] private float resetDelay = 8f;
    
     private readonly List<ulong> alive = new List<ulong>();
 
@@ -33,11 +35,48 @@ public class RoundManager : NetworkBehaviour
             CancelInvoke(nameof(GiveBombToRandomPlayer));
             Debug.Log("Winner: " +  alive[0]);
             WinRpc(RpcTarget.Single(alive[0] , RpcTargetUse.Temp));
+            WinnerId.Value = alive[0];
             State.Value = 2;
+            Invoke(nameof(ResetRound) , resetDelay);
             return;
         }
         if (BombManager.instance != null && BombManager.instance.HolderId.Value == cliendId) 
         GiveBombToRandomPlayer();
+    }
+
+    private void ResetRound()
+    {
+      CancelInvoke();
+      alive.Clear();
+      WinnerId.Value = ulong.MaxValue;
+      RoundNumber.Value = 0;
+
+      BombManager bomb = BombManager.instance;
+      if (bomb != null)
+        {
+            bomb.OnExploded -= HandleExploded;
+            bomb.IsArmed.Value = false;
+            bomb.HolderId.Value = BombManager.NoHolder;
+        }
+
+            foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
+            {
+                if (client.PlayerObject == null) continue;
+                PlayerState state = client.PlayerObject.GetComponent<PlayerState>();
+                if (state != null)
+                {
+                    state.IsAlive.Value = true;
+                    state.StunnedUntil.Value = 0;
+                }
+
+                SabotageThrower sabotageThrower = client.PlayerObject.GetComponent<SabotageThrower>();
+                if (sabotageThrower != null) sabotageThrower.HeldItem.Value = 0;
+
+                RandomSpawn spawn = client.PlayerObject.GetComponent<RandomSpawn>();
+                if (spawn != null) spawn.SpawnAtRandomPoint();
+            }
+
+            State.Value = 0;
     }
 
     public void StartGame()
@@ -47,6 +86,7 @@ public class RoundManager : NetworkBehaviour
         if (BombManager.instance == null) return;
         if (NetworkManager.ConnectedClientsList.Count < minimumPlayers) return;
         State.Value = 1;
+        WinnerId.Value = ulong.MaxValue;
         alive.Clear();
         
         foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
@@ -79,12 +119,15 @@ public class RoundManager : NetworkBehaviour
             {
             Debug.Log("WINNER: " + alive[0]);
             WinRpc(RpcTarget.Single(alive[0], RpcTargetUse.Temp));
+            WinnerId.Value = alive[0];
             State.Value = 2;
+            Invoke(nameof(ResetRound) , resetDelay);
             }
         else
         {
             Debug.Log("No winner");
             State.Value = 2;
+            Invoke(nameof (ResetRound) , resetDelay);
         }
 
          

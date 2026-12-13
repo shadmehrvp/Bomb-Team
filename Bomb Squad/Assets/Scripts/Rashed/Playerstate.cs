@@ -1,8 +1,11 @@
+using System;
 using Unity.Netcode;
 using UnityEngine;
 
 public class PlayerState : NetworkBehaviour
 {
+    [SerializeField] private ParticleSystem stunStarVfx;
+    [SerializeField] private GameObject explosionVfx;
     public NetworkVariable<bool> IsAlive = new NetworkVariable<bool>(true);
     public NetworkVariable<double> StunnedUntil = new NetworkVariable<double>(0);
     public NetworkVariable<int> StunType = new NetworkVariable<int>(0);
@@ -42,6 +45,17 @@ public class PlayerState : NetworkBehaviour
 
         if (rend != null)
             rend.material.color = stunned ? (StunType.Value == 1 ? Color.cyan : Color.yellow) : normalColor;
+        
+        /// made by shadmehr
+                  
+        if(stunStarVfx != null)
+        {
+            if (stunned) stunStarVfx.Play();
+            else stunStarVfx.Stop();
+        }
+        ///
+       
+        
     }
 
     public void Stun(float seconds, int type)
@@ -53,10 +67,32 @@ public class PlayerState : NetworkBehaviour
 
     private void OnAliveChanged(bool oldValue, bool newValue)
     {
-        if (!newValue) Eliminate();
+        if (!newValue) 
+        {
+        Eliminate();
+        if(explosionVfx!= null)
+        Instantiate(explosionVfx , transform.position , Quaternion.identity);
+        SoundManager.instance.Play(SoundManager.instance.explosion);
+        }
+        else
+        {
+            Revive();
+        }
     }
 
-    private void Eliminate()
+    private void Revive()
+    {
+       foreach (Renderer r in GetComponentsInChildren<Renderer>()) r.enabled = true;
+       foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = true;
+
+       Movement movement = GetComponent<Movement>();
+       if (movement!= null) movement.enabled = true;
+
+       Rigidbody rb = GetComponent<Rigidbody>();
+       if(rb != null && IsOwner) rb.isKinematic = false;
+    }
+
+    public void Eliminate()
     {
         foreach (Renderer r in GetComponentsInChildren<Renderer>()) r.enabled = false;
         foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
