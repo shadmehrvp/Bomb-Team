@@ -7,6 +7,8 @@ public class SabotageThrower : NetworkBehaviour
     [SerializeField] SabotageProjectile snowballPrefab;
     [SerializeField] SabotageProjectile bananaPrefab;
     [SerializeField] float pickupRange = 2.5f;
+    //shadmehr
+    [SerializeField] private Font customFont;
 
     public NetworkVariable<int> HeldItem = new NetworkVariable<int>(0);
 
@@ -86,7 +88,7 @@ public class SabotageThrower : NetworkBehaviour
 
         float cx = Screen.width / 2f;
         float cy = Screen.height / 2f;
-        GUIStyle style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 18 };
+        GUIStyle style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 18 , font = customFont};
 
         if (HeldItem.Value != 0)
         {

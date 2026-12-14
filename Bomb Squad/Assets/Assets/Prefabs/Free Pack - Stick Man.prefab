@@ -6060,6 +6060,7 @@ MonoBehaviour:
   snowballPrefab: {fileID: 6963250113150411661, guid: d1b6a74380e786f418717500e3dd2552, type: 3}
   bananaPrefab: {fileID: -3242618478264839662, guid: 6bf363deab5db214080f6b08e0423f7f, type: 3}
   pickupRange: 2.5
+  customFont: {fileID: 12800000, guid: 100bbc597e6f378479cc2e6944624b34, type: 3}
   HeldItem:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
