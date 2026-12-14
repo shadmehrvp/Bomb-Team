@@ -75,6 +75,7 @@ public class SabotageThrower : NetworkBehaviour
 
         SabotageProjectile p = Instantiate(prefab, transform.position + dir, Quaternion.identity);
         p.type = type;
+        p.throwerId = OwnerClientId;
         p.Launch(dir);
         p.NetworkObject.Spawn();
     }

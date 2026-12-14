@@ -4,6 +4,7 @@ using UnityEngine;
 public class SabotageProjectile : NetworkBehaviour
 {
     [HideInInspector] public int type;
+    [HideInInspector] public ulong throwerId;
     [SerializeField] float speed = 15f;
     [SerializeField] float hitRadius = 1.2f;
     [SerializeField] float lifeTime = 3f;
@@ -30,14 +31,18 @@ public class SabotageProjectile : NetworkBehaviour
             return;
         }
 
-        BombManager bomb = BombManager.instance;
-        if (bomb == null || !bomb.IsArmed.Value) return;
-        if (!NetworkManager.ConnectedClients.TryGetValue(bomb.HolderId.Value, out NetworkClient client)) return;
-        if (client.PlayerObject == null) return;
+        foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
+        {
+            if (client.ClientId == throwerId) continue;
+            if (client.PlayerObject == null) continue;
 
-        if (Vector3.Distance(transform.position, client.PlayerObject.transform.position) > hitRadius) return;
+            PlayerState state = client.PlayerObject.GetComponent<PlayerState>();
+            if (state == null || !state.IsAlive.Value) continue;
+            if (Vector3.Distance(transform.position, client.PlayerObject.transform.position) > hitRadius) continue;
 
-        client.PlayerObject.GetComponent<PlayerState>().Stun(stunSeconds, type);
-        NetworkObject.Despawn();
+            state.Stun(stunSeconds, type);
+            NetworkObject.Despawn();
+            return;
+        }
     }
 }
