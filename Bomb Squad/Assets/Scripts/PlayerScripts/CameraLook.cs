@@ -39,7 +39,7 @@ public class CameraLook : MonoBehaviour
         Mouse mouse = Mouse.current;
         Keyboard kb = Keyboard.current;
 
-        if (!PauseMenu.IsOpen && mouse != null && mouse.leftButton.wasPressedThisFrame) LockCursor();
+        if (!PauseMenu.IsOpen && mouse != null && mouse.leftButton.wasPressedThisFrame && !EndGame.IsOpen ) LockCursor();
 
         if (mouse != null && Cursor.lockState == CursorLockMode.Locked)
         {

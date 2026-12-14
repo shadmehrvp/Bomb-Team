@@ -3,11 +3,11 @@ using UnityEngine;
 
 public class BombTimerText : MonoBehaviour
 {
-    private TextMeshPro label;
+    private TMP_Text label;
 
     private void Awake()
     {
-        label = GetComponent<TextMeshPro>();
+        label = GetComponentInChildren<TMP_Text>();
     }
 
     private void LateUpdate()
