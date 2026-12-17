@@ -1,5 +1,6 @@
 using System;
 using Unity.Netcode;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class PlayerState : NetworkBehaviour
@@ -84,28 +85,33 @@ public class PlayerState : NetworkBehaviour
     {
        foreach (Renderer r in GetComponentsInChildren<Renderer>()) r.enabled = true;
        foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = true;
+       foreach (Canvas canva in GetComponentsInChildren<Canvas>()) canva.enabled = true;
+
 
        Movement movement = GetComponent<Movement>();
        if (movement!= null) movement.enabled = true;
 
        Rigidbody rb = GetComponent<Rigidbody>();
-       if(rb != null && IsOwner) rb.isKinematic = false;
+       if(rb != null && IsOwner) 
+       {
+       rb.isKinematic = false;
+       rb.useGravity = true;
+       }
     }
 
     public void Eliminate()
     {
         foreach (Renderer r in GetComponentsInChildren<Renderer>()) r.enabled = false;
         foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
-        
-
-        Movement movement = GetComponent<Movement>();
-        if (movement != null) movement.enabled = false;
+        foreach (Canvas canva in GetComponentsInChildren<Canvas>()) canva.enabled = false;
+        if (movementScript != null) movementScript.enabled = true;
 
         Rigidbody rb = GetComponent<Rigidbody>();
-        if(rb != null)
+        if(rb != null && IsOwner)
         {
            if(!rb.isKinematic) rb.linearVelocity = Vector3.zero;
-            rb.isKinematic = true;
+            rb.isKinematic = false;
+            rb.useGravity = false;
         }
     }
 }

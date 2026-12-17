@@ -7,8 +7,11 @@ public class BombManager : NetworkBehaviour
     public static BombManager instance {get ; private set;}
     public const ulong NoHolder = ulong.MaxValue;
     [SerializeField] private float fuseTime = 45f;
-    [SerializeField] private float passrange = 2f;
     [SerializeField] private float passCooldown = 0.5f;
+    [SerializeField] private float maxPlayerSpeed = 10f;
+    [SerializeField] private float maxPassBouns = 1.5f;
+    public float passRange = 2f;
+
 
     public NetworkVariable<ulong> HolderId = new NetworkVariable<ulong>(NoHolder);
     public NetworkVariable<bool> IsArmed = new NetworkVariable<bool>(false);
@@ -60,7 +63,8 @@ public class BombManager : NetworkBehaviour
         if(SenderId != HolderId.Value) {reason = " You don't have it"; return false;}
         if(Time.time- lastPassTime < passCooldown) {reason = " Too fast"; return false;}
         Transform sender = NetworkManager.ConnectedClients[SenderId].PlayerObject.transform;
-        ulong target = FindClossest(SenderId, sender.position);
+        float range = passRange + GetLatencyBouns(SenderId);
+        ulong target = FindClossest(SenderId , sender.position , range);
 
         if(target == NoHolder) {reason = " nobody close" ; return false;}
 
@@ -72,10 +76,21 @@ public class BombManager : NetworkBehaviour
         
     }
 
-    private ulong FindClossest(ulong excludeId, Vector3 from)
+    private float GetLatencyBouns(ulong senderId)
+    {
+        if(senderId == NetworkManager.ServerClientId) return 0f;
+         
+        ulong rttMs = NetworkManager.NetworkConfig.NetworkTransport.GetCurrentRtt(senderId);
+        float oneWaySeconds = rttMs / 2000f;
+        return Mathf.Min(maxPlayerSpeed * oneWaySeconds , maxPassBouns);
+        
+        
+    }
+
+    private ulong FindClossest(ulong excludeId, Vector3 from , float range)
     {
         ulong best = NoHolder;
-        float bestDistance = passrange;
+        float bestDistance = range;
         foreach(NetworkClient client in NetworkManager.ConnectedClientsList)
         {
             if(client.ClientId == excludeId || client.PlayerObject == null ) continue;

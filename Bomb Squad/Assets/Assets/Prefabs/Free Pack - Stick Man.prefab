@@ -5655,8 +5655,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 40
-  m_fontSizeBase: 40
+  m_fontSize: 23
+  m_fontSizeBase: 23
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -5911,6 +5911,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   bombHolderSpeedMultiplier: 1.9
+  extraGravity: 10
+  fallMultiplaier: 1.5
 --- !u!54 &8049901198608966275
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -6014,6 +6016,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerPassInput
   ShowTopMostFoldoutHeaderGroup: 1
+  hintFont: {fileID: 12800000, guid: 100bbc597e6f378479cc2e6944624b34, type: 3}
+  eKeyIcon: {fileID: 2800000, guid: 898c02114eaf7374595d52ded91b918a, type: 3}
 --- !u!114 &6774417983188709238
 MonoBehaviour:
   m_ObjectHideFlags: 0

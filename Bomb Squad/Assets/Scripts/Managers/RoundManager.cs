@@ -33,6 +33,12 @@ public class RoundManager : NetworkBehaviour
         if (alive.Count == 1)
         {
             CancelInvoke(nameof(GiveBombToRandomPlayer));
+
+            if ( BombManager.instance != null)
+            {
+                BombManager.instance.IsArmed.Value = false;
+                BombManager.instance.HolderId.Value = BombManager.NoHolder;
+            }
             Debug.Log("Winner: " +  alive[0]);
             WinRpc(RpcTarget.Single(alive[0] , RpcTargetUse.Temp));
             WinnerId.Value = alive[0];
